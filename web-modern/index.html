@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DHKM17A1CL Home — Bảng điều khiển Nhà thông minh</title>
+  <meta name="description" content="Hệ thống giám sát và điều khiển nhà thông minh DHKM17A1CL HOUSE đồng bộ thời gian thực qua Firebase và mô phỏng 3D Digital Twin.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển tới nội dung chính</a>
+
+  <div class="app-shell" id="appShell">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- ===== SIDEBAR NAVIGATION ===== -->
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-header">
+        <a href="#overview" class="brand" data-nav="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>DHKM17A1CL</strong>
+            <small>Smart Home OS</small>
+          </span>
+        </a>
+        <button type="button" class="icon-btn sidebar-close" id="btnCloseSidebar" aria-label="Đóng thanh điều hướng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <p class="nav-group-label">Không gian điều khiển</p>
+        <nav class="nav-list" aria-label="Các trang chính">
+          <button type="button" class="nav-item active" data-nav="overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Tổng quan</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="twin3d">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            <span>Mô phỏng 3D</span>
+            <span class="nav-tag">Live</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="rooms">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01"/><path d="M9 12h.01"/><path d="M9 15h.01"/></svg>
+            <span>Các phòng</span>
+            <span class="nav-count" id="navRoomBadge">4</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="safety">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>An toàn &amp; Cảm biến</span>
+            <span class="nav-dot" id="navSafetyDot" hidden aria-label="Có cảnh báo"></span>
+          </button>
+          <button type="button" class="nav-item" data-nav="logs">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+            <span>Nhật ký &amp; Hệ thống</span>
+          </button>
+        </nav>
+
+        <div class="nav-group-row">
+          <p class="nav-group-label">Khu vực nhanh</p>
+          <button type="button" class="nav-add-btn" data-action="open-room-modal" title="Tạo phòng mới">+ Thêm</button>
+        </div>
+        <div class="room-quick-list" id="sidebarRooms"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="conn-card" id="connCard">
+          <div class="conn-row">
+            <span class="status-dot" id="connDot"></span>
+            <strong id="connTitle">Đang kết nối…</strong>
+          </div>
+          <p class="conn-sub" id="connSub">Firebase /NhaThongMinh</p>
+          <div class="conn-meta">
+            <span>ESP32</span>
+            <code id="sidebarEspIp">--</code>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN WORKSPACE ===== -->
+    <div class="main-wrap">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="btnOpenSidebar" aria-label="Mở thanh điều hướng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="pageTitle">Tổng quan ngôi nhà</h1>
+            <span class="page-sub" id="pageSubtitle">Đồng bộ thời gian thực · DHKM17A1CL HOUSE</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="live-metrics" aria-label="Thông số nhanh">
+            <span class="metric-chip" title="Nhiệt độ trung bình trong nhà">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+              <strong id="topAvgTemp">--°C</strong>
+            </span>
+            <span class="metric-chip" title="Tình trạng thời tiết ngoài sân">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              <span id="topWeather">Khô ráo</span>
+            </span>
+            <span class="metric-chip hide-sm" title="Số thiết bị đang hoạt động">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span id="topActiveCount">0 thiết bị bật</span>
+            </span>
+          </div>
+
+          <div class="clock-pill hide-md" aria-label="Đồng hồ hệ thống">
+            <span id="clkTime" class="mono">--:--:--</span>
+            <small id="clkDate">--/--/----</small>
+          </div>
+
+          <button type="button" class="btn btn-subtle btn-sm" id="btnQuickTest" title="Mở bảng kiểm thử cảm biến Firebase">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 17.6A2 2 0 0 0 6.9 20.5h10.2a2 2 0 0 0 1.7-2.9L14 9.5V3"/></svg>
+            <span class="hide-sm">Kiểm thử</span>
+          </button>
+
+          <button type="button" class="icon-btn" id="btnTheme" aria-label="Chuyển chế độ sáng hoặc tối" title="Đổi giao diện Sáng / Tối">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Emergency Banner -->
+      <div class="emergency-banner" id="emergencyBanner" role="alert" aria-live="assertive" hidden>
+        <div class="emergency-body">
+          <span class="emergency-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </span>
+          <div>
+            <strong>Cảnh báo an toàn khẩn cấp</strong>
+            <p id="emergencyText"></p>
+          </div>
+        </div>
+        <div class="emergency-actions">
+          <button type="button" class="btn btn-emergency-action" id="btnBannerFan" hidden>Bật quạt hút P3</button>
+          <button type="button" class="btn btn-emergency-action" id="btnBannerClearGas" hidden>Tắt cảnh báo Gas</button>
+          <button type="button" class="btn btn-emergency-action" id="btnBannerClearFire" hidden>Tắt báo cháy</button>
+        </div>
+      </div>
+
+      <!-- ===== MAIN CONTENT VIEWS ===== -->
+      <main class="main-content" id="mainContent">
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view-pane" id="view-overview" aria-label="Tổng quan nhà thông minh">
+          <!-- Property Hero Card -->
+          <div class="hero-card">
+            <img src="assets/villa.jpg" alt="Biệt thự DHKM17A1CL HOUSE" class="hero-card-img">
+            <div class="hero-card-scrim"></div>
+            <div class="hero-card-body">
+              <div class="hero-card-top">
+                <span class="hero-badge" id="heroStatusBadge">
+                  <span class="pulse-dot"></span>
+                  Hệ thống an toàn · Trực tuyến
+                </span>
+                <button type="button" class="btn btn-glass" data-nav="twin3d">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                  Mở mô phỏng 3D
+                </button>
+              </div>
+              <div class="hero-card-bottom">
+                <div>
+                  <h2 class="hero-greeting" id="heroGreeting">Xin chào, anh Thiện</h2>
+                  <p class="hero-desc" id="heroSummary">Ngôi nhà DHKM17A1CL HOUSE đang được giám sát liên tục bởi ESP32, ESP8266 và trợ lý AI Meimei.</p>
+                </div>
+                <div class="hero-ai-pill" title="Phản hồi gần nhất của trợ lý AI Meimei / OLED">
+                  <span class="ai-avatar" aria-hidden="true">AI</span>
+                  <div>
+                    <small>Meimei · OLED</small>
+                    <strong id="heroAiReply">Đang chờ dữ liệu…</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Telemetry Strip -->
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Nhiệt độ trung bình</span>
+                <span class="badge" id="kpiTempBadge">--</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong class="kpi-val mono" id="kpiTempVal">--°C</strong>
+                <div class="sparkline" id="sparkTemp" aria-hidden="true"></div>
+              </div>
+              <p class="kpi-foot" id="kpiTempSub">Ngưỡng tự bật quạt: ≥ 40.0°C</p>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Độ ẩm không khí</span>
+                <span class="badge" id="kpiHumBadge">--</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong class="kpi-val mono" id="kpiHumVal">--%</strong>
+                <div class="sparkline" id="sparkHum" aria-hidden="true"></div>
+              </div>
+              <p class="kpi-foot" id="kpiHumSub">Trung bình 3 cảm biến DHT22</p>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">An toàn Khí Gas &amp; Cháy</span>
+                <span class="badge badge-ok" id="kpiSafetyBadge">An toàn</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong class="kpi-val mono" id="kpiGasVal">0%</strong>
+                <div class="sparkline" id="sparkGas" aria-hidden="true"></div>
+              </div>
+              <p class="kpi-foot" id="kpiSafetySub">MQ-2 ADC: 0 / 4095 · Flame: 0%</p>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Ngoài sân &amp; Giàn phơi</span>
+                <span class="badge" id="kpiYardBadge">Khô ráo</span>
+              </div>
+              <div class="kpi-val-row">
+                <strong class="kpi-val" id="kpiYardVal">Đang phơi</strong>
+              </div>
+              <p class="kpi-foot" id="kpiYardSub">Chế độ tự động theo cảm biến mưa</p>
+            </article>
+          </div>
+
+          <!-- Quick Scenes Bar -->
+          <section class="section-block" aria-labelledby="scenesTitle">
+            <div class="section-head">
+              <div>
+                <h2 id="scenesTitle">Ngữ cảnh nhanh</h2>
+                <p>Kích hoạt đồng loạt nhiều thiết bị chỉ với một chạm</p>
+              </div>
+            </div>
+            <div class="scenes-grid">
+              <button type="button" class="scene-card" data-scene="home">
+                <span class="scene-ic scene-ic-amber">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+                </span>
+                <div>
+                  <strong>Về nhà</strong>
+                  <small>Bật đèn P1 &amp; P2, mở cửa, bật Mic</small>
+                </div>
+              </button>
+              <button type="button" class="scene-card" data-scene="away">
+                <span class="scene-ic scene-ic-blue">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                  <strong>Ra ngoài</strong>
+                  <small>Tắt đèn &amp; quạt, đóng cửa, bật tự phơi</small>
+                </div>
+              </button>
+              <button type="button" class="scene-card" data-scene="sleep">
+                <span class="scene-ic scene-ic-slate">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </span>
+                <div>
+                  <strong>Đi ngủ</strong>
+                  <small>Tắt hết đèn, đóng cửa, bật quạt P3</small>
+                </div>
+              </button>
+              <button type="button" class="scene-card" data-scene="vent">
+                <span class="scene-ic scene-ic-teal">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                </span>
+                <div>
+                  <strong>Thông gió</strong>
+                  <small>Bật quạt P3, mở cửa chính, bật Relay 4</small>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Main Bento Grid: Devices + Right Column (OLED & Recent Activity) -->
+          <div class="bento-main">
+            <div class="bento-left">
+              <!-- Quick Device Controls -->
+              <section class="section-block" aria-labelledby="devicesTitle">
+                <div class="section-head">
+                  <div>
+                    <h2 id="devicesTitle">Điều khiển thiết bị</h2>
+                    <p>Đồng bộ trực tiếp với ESP8266 &amp; ESP32 qua Firebase Realtime Database</p>
+                  </div>
+                  <span class="pill-counter" id="deviceSummaryPill">0 / 8 đang bật</span>
+                </div>
+                <div class="device-grid" id="overviewDeviceGrid"></div>
+              </section>
+
+              <!-- Room Summary Cards -->
+              <section class="section-block" aria-labelledby="roomsSummaryTitle">
+                <div class="section-head">
+                  <div>
+                    <h2 id="roomsSummaryTitle">Khu vực trong nhà</h2>
+                    <p>Nhấn vào từng phòng để xem chi tiết cảm biến, thêm phòng mới hoặc tập trung trên mô hình 3D</p>
+                  </div>
+                  <div class="head-actions">
+                    <button type="button" class="btn btn-primary btn-sm" data-action="open-room-modal">+ Tạo phòng mới</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-nav="rooms">Xem tất cả →</button>
+                  </div>
+                </div>
+                <div class="rooms-overview-grid" id="overviewRoomsGrid"></div>
+              </section>
+            </div>
+
+            <aside class="bento-right">
+              <!-- OLED ESP32 Live Mirror Widget -->
+              <section class="card oled-card" aria-labelledby="oledWidgetTitle">
+                <div class="card-head">
+                  <div>
+                    <h3 id="oledWidgetTitle">Màn hình OLED ESP32</h3>
+                    <small>Xem trước &amp; chuyển trang hiển thị phần cứng</small>
+                  </div>
+                  <span class="badge badge-info mono" id="oledPageTag">P4</span>
+                </div>
+                <div class="oled-bezel" aria-live="polite">
+                  <div class="oled-screen" id="oledPreview"></div>
+                </div>
+                <div class="oled-tabs" id="oledPageButtons" role="group" aria-label="Chọn trang hiển thị OLED">
+                  <button type="button" data-oled="0">P1</button>
+                  <button type="button" data-oled="1">P2</button>
+                  <button type="button" data-oled="2">P3</button>
+                  <button type="button" data-oled="3">Sân</button>
+                  <button type="button" data-oled="4">Mặt AI</button>
+                </div>
+              </section>
+
+              <!-- Recent Activity Feed -->
+              <section class="card activity-card" aria-labelledby="recentLogTitle">
+                <div class="card-head">
+                  <div>
+                    <h3 id="recentLogTitle">Hoạt động gần đây</h3>
+                    <small>Tự động hóa, thiết bị &amp; trợ lý Meimei</small>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-xs" data-nav="logs">Tất cả</button>
+                </div>
+                <ul class="activity-list" id="overviewLogList"></ul>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 2: 3D DIGITAL TWIN -->
+        <section class="view-pane view-3d-pane" id="view-twin3d" aria-label="Mô phỏng 3D ngôi nhà" hidden>
+          <div class="twin-layout">
+            <div class="twin-stage card">
+              <div class="twin-toolbar">
+                <div class="twin-room-tabs" id="twinTabs" role="tablist" aria-label="Chọn phòng trong mô hình 3D"></div>
+                <div class="twin-cam-actions">
+                  <button type="button" class="btn btn-subtle btn-xs" id="btnCamOverview">Tổng quan</button>
+                  <button type="button" class="btn btn-subtle btn-xs" id="btnCamTop">Mặt bằng</button>
+                  <button type="button" class="btn btn-subtle btn-xs" id="btnCamAuto">Tự xoay</button>
+                </div>
+              </div>
+
+              <div class="canvas-wrap" id="canvasWrap">
+                <canvas id="c3d" tabindex="0" aria-label="Mô hình 3D ngôi nhà — kéo để xoay 360 độ, cuộn để phóng to, nhấn vào phòng để xem chi tiết"></canvas>
+                <div id="pins" class="pins-layer"></div>
+
+                <div class="minimap-box" aria-label="Sơ đồ mặt bằng tương tác">
+                  <span class="minimap-label">Mặt bằng</span>
+                  <svg class="minimap-svg" id="mini" viewBox="0 0 124 94"></svg>
+                </div>
+
+                <div class="canvas-hint">Kéo để xoay 360° · Cuộn để thu phóng · Nhấn đúp để về tổng quan</div>
+              </div>
+            </div>
+
+            <aside class="twin-inspector">
+              <section class="card inspector-card" id="roomPanel"></section>
+              <section class="card inspector-card">
+                <div class="card-head">
+                  <h3>Công tắc nhanh</h3>
+                  <small>Phản hồi trực tiếp trên mô hình 3D</small>
+                </div>
+                <div class="compact-device-grid" id="twinDeviceGrid"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 3: ROOMS DETAIL -->
+        <section class="view-pane" id="view-rooms" aria-label="Chi tiết từng phòng" hidden>
+          <div class="filter-bar">
+            <div class="segmented" id="roomFilterTabs" role="tablist" aria-label="Lọc theo phòng">
+              <button type="button" class="active" data-room-filter="all">Tất cả khu vực</button>
+              <button type="button" data-room-filter="1">Phòng 1</button>
+              <button type="button" data-room-filter="2">Phòng 2</button>
+              <button type="button" data-room-filter="3">Phòng 3</button>
+              <button type="button" data-room-filter="4">Ngoài sân</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="open-room-modal">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Tạo phòng mới
+            </button>
+          </div>
+          <div class="rooms-detail-stack" id="roomsDetailContainer"></div>
+        </section>
+
+        <!-- VIEW 4: SAFETY & SENSORS + TEST LAB -->
+        <section class="view-pane" id="view-safety" aria-label="An toàn và cảm biến" hidden>
+          <div class="safety-grid" id="safetyCardsGrid"></div>
+
+          <section class="card testlab-card" aria-labelledby="testLabTitle">
+            <div class="card-head">
+              <div>
+                <h3 id="testLabTitle">Trung tâm kiểm thử đồng bộ Firebase</h3>
+                <small>Gửi trực tiếp dữ liệu giả lập lên nhánh <code class="mono">/NhaThongMinh</code> để kiểm tra phản ứng của Web, 3D và ESP32/ESP8266</small>
+              </div>
+              <span class="badge badge-warn">Demo / Test Lab</span>
+            </div>
+            <div class="testlab-grid">
+              <button type="button" class="test-btn" data-demo="gas" id="demoBtnGas">
+                <strong>Rò rỉ khí Gas (P3)</strong>
+                <small>Ghi ADC 2450 (60%) · bật cảnh báo</small>
+              </button>
+              <button type="button" class="test-btn" data-demo="fire" id="demoBtnFire">
+                <strong>Báo cháy (P2)</strong>
+                <small>Ghi cường độ lửa 88% · kích hoạt báo cháy</small>
+              </button>
+              <button type="button" class="test-btn" data-demo="rain" id="demoBtnRain">
+                <strong>Trời mưa / Tạnh mưa</strong>
+                <small>Đổi trạng thái cảm biến mưa ngoài sân</small>
+              </button>
+              <button type="button" class="test-btn" data-demo="hot" id="demoBtnHot">
+                <strong>Quá nhiệt (&gt; 40°C)</strong>
+                <small>Đẩy nhiệt độ 3 phòng vượt ngưỡng bật quạt</small>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <!-- VIEW 5: LOGS & SYSTEM -->
+        <section class="view-pane" id="view-logs" aria-label="Nhật ký và thông tin hệ thống" hidden>
+          <div class="logs-layout">
+            <section class="card logs-main-card">
+              <div class="card-head wrap-head">
+                <div>
+                  <h3>Nhật ký tự động hóa &amp; AI</h3>
+                  <small>Ghi nhận mọi thao tác điều khiển, cảnh báo cảm biến và phản hồi Meimei</small>
+                </div>
+                <div class="log-controls">
+                  <div class="segmented segmented-sm" id="logFilterTabs">
+                    <button type="button" class="active" data-log-cat="all">Tất cả</button>
+                    <button type="button" data-log-cat="device">Thiết bị</button>
+                    <button type="button" data-log-cat="alert">Cảnh báo</button>
+                    <button type="button" data-log-cat="ai">AI &amp; Hệ thống</button>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnClearLogs">Xóa nhật ký</button>
+                </div>
+              </div>
+              <ul class="activity-list activity-list-full" id="fullLogList"></ul>
+            </section>
+
+            <aside class="logs-side">
+              <section class="card">
+                <div class="card-head">
+                  <h3>Thông tin kết nối</h3>
+                </div>
+                <dl class="info-list">
+                  <div><dt>Firebase Root</dt><dd class="mono">/NhaThongMinh</dd></div>
+                  <div><dt>Trạng thái</dt><dd id="sysConnState">Đang kết nối…</dd></div>
+                  <div><dt>Đồng bộ gần nhất</dt><dd class="mono" id="sysLastSync">--</dd></div>
+                  <div><dt>Địa chỉ IP ESP32</dt><dd class="mono" id="sysEspIp">--</dd></div>
+                  <div><dt>Trợ lý AI</dt><dd>Meimei (INMP441)</dd></div>
+                  <div><dt>Ngưỡng Gas MQ-2</dt><dd class="mono">&gt; 1200 ADC</dd></div>
+                  <div><dt>Ngưỡng Quá nhiệt</dt><dd class="mono">≥ 40.0 °C</dd></div>
+                </dl>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: TẠO PHÒNG MỚI + CẤU HÌNH CHỨC NĂNG + WIFI OTA ESP ===== -->
+  <dialog class="room-modal" id="roomModal" aria-labelledby="roomModalTitle">
+    <form class="room-modal-box" id="roomModalForm" method="dialog">
+      <div class="room-modal-head">
+        <div>
+          <h2 id="roomModalTitle">Tạo phòng mới &amp; Kết nối ESP qua WiFi</h2>
+          <small>Thiết lập các chức năng của phòng, tự động khởi tạo nhánh Firebase và cấp phát / nạp OTA qua WiFi</small>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseRoomModal" aria-label="Đóng cửa sổ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="room-modal-tabs" role="tablist" aria-label="Các bước cấu hình phòng">
+        <button type="button" class="active" data-rm-tab="config">1. Thông tin &amp; Chức năng phòng</button>
+        <button type="button" data-rm-tab="ota">2. Nạp WiFi OTA &amp; Mã ESP tự động</button>
+      </div>
+
+      <div class="room-modal-body">
+        <!-- TAB 1: ROOM INFO & FUNCTIONS BUILDER -->
+        <div id="rmPaneConfig">
+          <input type="hidden" id="rmEditKey" value="">
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Tên phòng mới <b>*</b></span>
+              <input type="text" id="rmName" placeholder="VD: Phòng ngủ 2, Phòng làm việc..." required maxlength="48">
+            </label>
+            <label class="field">
+              <span>Nhánh Firebase tự đồng bộ</span>
+              <input type="text" id="rmFbKey" class="mono" placeholder="Phong5" maxlength="32">
+            </label>
+          </div>
+
+          <div class="form-grid-3">
+            <label class="field">
+              <span>Mô tả khu vực</span>
+              <input type="text" id="rmDesc" placeholder="VD: Tầng 2 · Đèn, Điều hòa &amp; DHT22" maxlength="80">
+            </label>
+            <label class="field">
+              <span>Loại mạch ESP mới</span>
+              <select id="rmBoard">
+                <option value="esp8266">ESP8266 (NodeMCU v2)</option>
+                <option value="esp32">ESP32 DevKit V1</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Địa chỉ IP WiFi của ESP</span>
+              <input type="text" id="rmEspIp" class="mono" placeholder="VD: 192.168.1.120">
+            </label>
+          </div>
+
+          <div class="fn-builder-head">
+            <div>
+              <strong>Danh sách chức năng của phòng</strong>
+              <small>Mỗi chức năng tự động tạo khóa đồng bộ thời gian thực trên <code class="mono">/NhaThongMinh/PhongMoRong/&lt;MãPhòng&gt;</code></small>
+            </div>
+            <button type="button" class="btn btn-subtle btn-xs" id="btnAddFn">+ Thêm chức năng</button>
+          </div>
+
+          <div class="fn-preset-bar">
+            <span>Thêm nhanh:</span>
+            <button type="button" class="chip-btn" data-add-preset="light">+ Đèn (Relay)</button>
+            <button type="button" class="chip-btn" data-add-preset="fan">+ Quạt / Điều hòa</button>
+            <button type="button" class="chip-btn" data-add-preset="servo">+ Cửa / Rèm (Servo)</button>
+            <button type="button" class="chip-btn" data-add-preset="dht">+ Nhiệt ẩm (DHT22)</button>
+            <button type="button" class="chip-btn" data-add-preset="gas">+ Khí Gas (MQ-2)</button>
+            <button type="button" class="chip-btn" data-add-preset="fire">+ Báo cháy (Flame)</button>
+          </div>
+
+          <div class="fn-list" id="rmFnList"></div>
+
+          <label class="inline-check">
+            <input type="checkbox" id="rmActiveLow" checked>
+            <span>Module Relay kích mức <b>LOW</b> (chuẩn mạch thực tế ESP8266/ESP32 đang dùng)</span>
+          </label>
+        </div>
+
+        <!-- TAB 2: ZERO-TOUCH WIFI PROVISIONING & HTTP OTA UPLOAD -->
+        <div id="rmPaneOta" hidden>
+          <div class="ota-banner">
+            <strong>Cơ chế thêm ESP mới qua WiFi không cần nạp code thủ công</strong>
+            <p>
+              <b>Cách 1 (Tự động 100% qua Firebase &amp; WiFi):</b> Chỉ cần ESP mới đã nạp sẵn 1 lần <i>Firmware Nền Đa Năng</i> bên dưới, khi bạn bấm <b>Lưu &amp; Đồng bộ phòng</b>, ESP tự tải danh sách chân GPIO &amp; chức năng từ Firebase về chạy ngay mà không cần biên dịch hay cắm dây USB.<br>
+              <b>Cách 2 (Đẩy trực tiếp file <code>.bin</code> qua WiFi HTTP OTA):</b> Chọn file <code>firmware.bin</code> và đẩy thẳng tới địa chỉ <code>http://&lt;IP-ESP&gt;/update</code> ngay trong cửa sổ này.
+            </p>
+          </div>
+
+          <div class="ota-grid">
+            <!-- Push dynamic config over WiFi HTTP + Firebase -->
+            <div class="ota-box">
+              <h3>Đẩy cấu hình chân GPIO qua WiFi</h3>
+              <small>Gửi JSON cấu hình trực tiếp tới ESP (<code class="mono" id="otaTargetUrl">http://192.168.1.120/config</code>) &amp; Firebase</small>
+              <div class="action-row">
+                <button type="button" class="btn btn-subtle btn-sm" id="btnPingEsp">Kiểm tra kết nối ESP</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPushWifiConfig">Gửi cấu hình qua WiFi</button>
+              </div>
+              <p class="ota-status mono" id="otaPingStatus">Chưa kiểm tra kết nối.</p>
+            </div>
+
+            <!-- Upload .bin firmware over WiFi HTTP OTA -->
+            <div class="ota-box">
+              <h3>Nạp Firmware (.bin) qua WiFi OTA</h3>
+              <small>Tương thích chuẩn <code class="mono">ESP8266HTTPUpdateServer</code> / <code class="mono">Update.h</code> tại cổng <code class="mono">/update</code></small>
+              <input type="file" id="otaBinFile" accept=".bin" class="file-input">
+              <div class="progress-track" id="otaProgressWrap" hidden>
+                <div class="progress-fill" id="otaProgressFill" style="width:0%"></div>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btnUploadOtaBin">Nạp .bin qua WiFi ngay</button>
+              </div>
+              <p class="ota-status mono" id="otaUploadStatus">Chọn file .bin và nhập IP ESP để nạp không dây.</p>
+            </div>
+          </div>
+
+          <div class="code-preview-head">
+            <div>
+              <strong>Firmware Nền Đa Năng (Tự nhận cấu hình Firebase + sẵn WiFi OTA)</strong>
+              <small>Nạp 1 lần duy nhất cho ESP trắng — từ lần sau mọi phòng &amp; chân GPIO đều cấu hình trực tiếp trên Web</small>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-subtle btn-xs" id="btnCopyIno">Sao chép code</button>
+              <button type="button" class="btn btn-subtle btn-xs" id="btnDownloadIno">Tải file .ino</button>
+            </div>
+          </div>
+          <pre class="code-preview mono" id="rmCodePreview"></pre>
+        </div>
+      </div>
+
+      <div class="room-modal-foot">
+        <span class="foot-hint" id="rmSyncHint">Tự động đồng bộ lên /NhaThongMinh/PhongMoRong</span>
+        <div class="head-actions">
+          <button type="button" class="btn btn-subtle" id="btnCancelRoomModal">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveRoom">Lưu &amp; Đồng bộ Firebase</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="house3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

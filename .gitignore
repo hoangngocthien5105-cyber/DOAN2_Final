@@ -1,0 +1,16 @@
+# PlatformIO & build artifacts
+.pio/
+compile_commands.json
+
+# VS Code
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
